@@ -5,6 +5,7 @@ const mongoSanitize = require("express-mongo-sanitize");
 const hpp = require("hpp");
 const mongoose = require("mongoose");
 const env = require("./config/env");
+const { ensureAppReady } = require("./bootstrap");
 const { sessionMiddleware } = require("./config/session");
 const { attachCurrentUser } = require("./middleware/auth");
 const {
@@ -43,6 +44,23 @@ app.use(
     etag: true,
   })
 );
+app.use(
+  "/vendor/vercel/analytics",
+  express.static(path.join(env.rootDir, "node_modules", "@vercel", "analytics", "dist"), {
+    maxAge: env.isProduction ? "1d" : 0,
+    etag: true,
+  })
+);
+app.use(
+  "/vendor/vercel/speed-insights",
+  express.static(
+    path.join(env.rootDir, "node_modules", "@vercel", "speed-insights", "dist"),
+    {
+      maxAge: env.isProduction ? "1d" : 0,
+      etag: true,
+    }
+  )
+);
 app.get("/healthz", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
@@ -55,6 +73,11 @@ app.get("/readyz", (_req, res) => {
 });
 app.use(appLimiter);
 app.use((req, res, next) => {
+  ensureAppReady()
+    .then(() => next())
+    .catch(next);
+});
+app.use((req, res, next) => {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   next();
 });
@@ -64,6 +87,7 @@ app.use((req, res, next) => {
   res.locals.currentPath = req.path;
   res.locals.appName = env.appName;
   res.locals.cloudinaryEnabled = env.cloudinaryConfigured;
+  res.locals.vercelObservabilityEnabled = env.isProduction;
   next();
 });
 

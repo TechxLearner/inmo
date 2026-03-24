@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-observability="<%= vercelObservabilityEnabled ? 'enabled' : 'disabled' %>">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,5 +7,8 @@
     <title><%= pageTitle %> | <%= typeof appName !== 'undefined' ? appName : 'INMO' %></title>
     <link rel="stylesheet" href="/css/app.css" />
     <script defer src="/js/app.js"></script>
+    <% if (vercelObservabilityEnabled) { %>
+      <script type="module" src="/js/vercel-observability.mjs"></script>
+    <% } %>
   </head>
   <body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">

@@ -1,10 +1,9 @@
 const env = require("./config/env");
-const { connectDatabase, disconnectDatabase } = require("./config/database");
-const seedService = require("./services/seedService");
+const { disconnectDatabase } = require("./config/database");
+const { ensureAppReady } = require("./bootstrap");
 
 async function bootstrap() {
-  await connectDatabase();
-  await seedService.seedAll();
+  await ensureAppReady();
 
   if (process.argv.includes("--seed-only")) {
     console.log("Seed completed.");

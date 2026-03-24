@@ -18,6 +18,7 @@ const envSchema = Joi.object({
   SESSION_SECRET: Joi.string().min(32).default(developmentSessionSecret),
   SESSION_TTL_HOURS: Joi.number().integer().min(1).max(24 * 90).default(168),
   SESSION_COLLECTION_NAME: Joi.string().trim().min(1).max(64).default("sessions"),
+  TRUST_PROXY_HOPS: Joi.number().integer().min(0).max(10).optional(),
   MAX_UPLOAD_MB: Joi.number().integer().min(1).max(250).default(80),
   CLOUDINARY_CLOUD_NAME: Joi.string().allow("").default(""),
   CLOUDINARY_API_KEY: Joi.string().allow("").default(""),
@@ -51,6 +52,12 @@ const env = {
   sessionSecret: value.SESSION_SECRET,
   sessionTtlHours: value.SESSION_TTL_HOURS,
   sessionCollectionName: value.SESSION_COLLECTION_NAME,
+  trustProxyHops:
+    typeof value.TRUST_PROXY_HOPS === "number"
+      ? value.TRUST_PROXY_HOPS
+      : value.NODE_ENV === "production"
+        ? 1
+        : 0,
   maxUploadMb: value.MAX_UPLOAD_MB,
   cloudinaryCloudName: value.CLOUDINARY_CLOUD_NAME,
   cloudinaryApiKey: value.CLOUDINARY_API_KEY,

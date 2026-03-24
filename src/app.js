@@ -25,7 +25,7 @@ const appLimiter = createRateLimiter({
 });
 
 app.disable("x-powered-by");
-app.set("trust proxy", env.isProduction);
+app.set("trust proxy", env.trustProxyHops);
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 

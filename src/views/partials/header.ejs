@@ -1,0 +1,30 @@
+<header class="site-header">
+  <div class="container topbar">
+    <a href="/app" class="brand">
+      <span class="brand-mark">INMO</span>
+      <!-- <span class="brand-subtitle">Motivation Hub</span> -->
+    </a>
+
+    <div class="header-actions">
+      <% if (currentUser) { %>
+        <nav class="header-nav">
+          <a href="/app" class="nav-link <%= ((typeof currentPath !== 'undefined' ? currentPath : '') === '/app' || (typeof currentPath !== 'undefined' ? currentPath : '').startsWith('/watch/')) ? 'is-active' : '' %>">Discover</a>
+          <% if (currentUser.role === 'admin') { %>
+            <a href="/admin" class="nav-link <%= (typeof currentPath !== 'undefined' ? currentPath : '').startsWith('/admin') ? 'is-active' : '' %>">Admin</a>
+            <!-- <a href="/admin/profile" class="nav-link <%= (typeof currentPath !== 'undefined' ? currentPath : '') === '/admin/profile' ? 'is-active' : '' %>">Profile</a> -->
+          <% } %>
+        </nav>
+
+        <a href="<%= currentUser.role === 'admin' ? '/admin/profile' : '/app' %>" class="user-pill">
+          <span class="user-avatar"><%= currentUser.username.charAt(0).toUpperCase() %></span>
+          <span><%=currentUser.username %></span>
+        </a>
+
+        <form action="/logout" method="post" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <button type="submit" class="btn btn-ghost">Logout</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</header>

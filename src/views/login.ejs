@@ -1,0 +1,76 @@
+<%- include('partials/head', { pageTitle, bodyClass: 'auth-body' }) %>
+
+<main class="auth-shell">
+  <section class="auth-card glass-panel">
+    <div class="auth-copy">
+      <p class="eyebrow">Minimal. Private. Focused.</p>
+      <h1 class="hero-title">Motivation reels Video Plateform
+      </h1>
+      <!-- <p class="hero-text">
+       
+      </p> -->
+
+      <div class="credential-box">
+        <span class="credential-title">admin access Only</span>
+        <!-- <code>INMO</code> -->
+      </div>
+    </div>
+
+    <div class="form-panel">
+      <div class="auth-brand">
+        <span class="brand-mark">INMO</span>
+        <span class="form-caption">Sign in to continue</span>
+      </div>
+
+      <% if (loggedOut) { %>
+        <div class="alert alert-success">You have been signed out.</div>
+      <% } %>
+
+      <% if (errors.length) { %>
+        <div class="alert alert-error">
+          <% errors.forEach(function(error) { %>
+            <p><%= error %></p>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <form action="/login" method="post" class="stack-md">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="next" value="<%= nextUrl %>" />
+
+        <label class="field">
+          <span>Username</span>
+          <input
+            type="text"
+            name="username"
+            autocomplete="username"
+            placeholder="Enter your username"
+            value="<%= values.username || '' %>"
+            required
+          />
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <div class="password-wrap">
+            <input
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              data-password-input
+              required
+            />
+            <button class="password-toggle" type="button" data-password-toggle>
+              Show
+            </button>
+          </div>
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

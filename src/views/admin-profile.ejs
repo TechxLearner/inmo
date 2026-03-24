@@ -1,0 +1,128 @@
+<%- include('partials/head', { pageTitle }) %>
+<%- include('partials/header', { csrfToken }) %>
+
+<main class="page-shell">
+  <section class="container admin-hero glass-panel">
+    <div>
+      <p class="eyebrow">Account & security</p>
+      <h1 class="section-title">Admin profile Details</h1>
+    </div>
+    <a href="/admin" class="btn btn-ghost">Go to Admin</a>
+  </section>
+
+  <% if (profileSuccess) { %>
+    <section class="container">
+      <div class="alert alert-success"><%= profileSuccess %></div>
+    </section>
+  <% } %>
+
+  <section class="container profile-grid">
+    <article class="glass-panel profile-summary">
+      <div class="profile-heading">
+        <span class="channel-badge channel-badge-large"><%= profileUser.username.charAt(0).toUpperCase() %></span>
+        <div>
+          <h2><%= profileUser.displayName %></h2>
+          <p>@ <%= profileUser.username %> | <%= profileUser.role %></p>
+        </div>
+      </div>
+
+      <div class="profile-metrics">
+        <div>
+          <span class="stat-label">Created</span>
+          <strong><%= new Date(profileUser.createdAt).toLocaleString() %></strong>
+        </div>
+        <div>
+          <span class="stat-label">Last login</span>
+          <strong><%= profileUser.lastLoginAt ? new Date(profileUser.lastLoginAt).toLocaleString() : 'Not recorded yet' %></strong>
+        </div>
+        <div>
+          <span class="stat-label">Password changed</span>
+          <strong><%= profileUser.passwordChangedAt ? new Date(profileUser.passwordChangedAt).toLocaleString() : 'Using seeded password' %></strong>
+        </div>
+      </div>
+
+      <div class="profile-note glass-panel">
+        <p class="muted">
+          Username and password changes require the current password.
+        </p>
+      </div>
+    </article>
+
+    <div class="profile-forms">
+      <article class="glass-panel settings-card">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Identity</p>
+            <h2 class="section-title">Change username</h2>
+          </div>
+        </div>
+
+        <% if (profileErrors.length) { %>
+          <div class="alert alert-error">
+            <% profileErrors.forEach(function(error) { %>
+              <p><%= error %></p>
+            <% }) %>
+          </div>
+        <% } %>
+
+        <form action="/admin/profile/username" method="post" class="stack-lg">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+          <label class="field">
+            <span>New username</span>
+            <input type="text" name="username" value="<%= profileValues.username %>" required />
+          </label>
+
+          <label class="field">
+            <span>Current password</span>
+            <input type="password" name="currentPassword" required />
+          </label>
+
+          <button type="submit" class="btn btn-primary">Update Username</button>
+        </form>
+      </article>
+
+      <article class="glass-panel settings-card">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">Security</p>
+            <h2 class="section-title">Change password</h2>
+          </div>
+        </div>
+
+        <% if (credentialErrors.length) { %>
+          <div class="alert alert-error">
+            <% credentialErrors.forEach(function(error) { %>
+              <p><%= error %></p>
+            <% }) %>
+          </div>
+        <% } %>
+
+        <form action="/admin/profile/password" method="post" class="stack-lg">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+          <label class="field">
+            <span>Current password</span>
+            <input type="password" name="currentPassword" required />
+          </label>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>New password</span>
+              <input type="password" name="nextPassword" required />
+            </label>
+
+            <label class="field">
+              <span>Confirm password</span>
+              <input type="password" name="confirmPassword" required />
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </form>
+      </article>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

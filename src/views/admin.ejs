@@ -1,0 +1,169 @@
+<%- include('partials/head', { pageTitle }) %>
+<%- include('partials/header', { csrfToken }) %>
+
+<main class="page-shell">
+  <section class="container admin-hero glass-panel">
+    <div>
+      <p class="eyebrow">Publishing control room</p>
+      <h1 class="section-title">Publish and Manage Reels</h1>
+    </div>
+    <a href="/admin/profile" class="btn btn-ghost">Open Profile & Security</a>
+  </section>
+
+  <section class="container stat-grid">
+    <article class="glass-panel stat-card">
+      <span class="stat-label">Total reels</span>
+      <strong><%= stats.totalVideos %></strong>
+      <!-- <p>Current live videos across all categories.</p> -->
+    </article>
+    <article class="glass-panel stat-card">
+      <span class="stat-label">Categories</span>
+      <strong><%= stats.totalCategories %></strong>
+      <!-- <p>Focused lanes for motivation, gym, Osho, and more.</p> -->
+    </article>
+    <article class="glass-panel stat-card">
+      <span class="stat-label">Cloudinary</span>
+      <strong><%= stats.cloudinaryEnabled ? 'Ready' : 'Missing' %></strong>
+    </article>
+  </section>
+
+  <section class="container admin-layout">
+    <article class="glass-panel admin-form-panel">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Create New reel</p>
+          <h2 class="section-title">Publish a new video</h2>
+        </div>
+      </div>
+
+      <% if (publishSuccess) { %>
+        <div class="alert alert-success"><%= publishSuccess %></div>
+      <% } %>
+
+      <% if (publishErrors.length) { %>
+        <div class="alert alert-error">
+          <% publishErrors.forEach(function(error) { %>
+            <p><%= error %></p>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <% if (!cloudinaryEnabled) { %>
+        <div class="alert alert-error">
+          <p>Cloudinary is not configured. Video and poster uploads are blocked until the Cloudinary variables are set.</p>
+        </div>
+      <% } %>
+
+      <form action="/admin/videos" method="post" enctype="multipart/form-data" class="stack-lg">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+        <div class="field-grid">
+          <label class="field">
+            <span>Title</span>
+            <input type="text" name="title" value="<%= publishValues.title || '' %>" required />
+          </label>
+
+          <label class="field">
+            <span>Speaker / Creator</span>
+            <input type="text" name="speaker" value="<%= publishValues.speaker || '' %>" placeholder="Optional speaker or creator name" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Description</span>
+          <textarea name="description" rows="4" required><%= publishValues.description || '' %></textarea>
+        </label>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>Existing category</span>
+            <select name="category">
+              <option value="">Select category</option>
+              <% categories.forEach(function(category) { %>
+                <option value="<%= category.label %>" <%= publishValues.category === category.label ? 'selected' : '' %>>
+                  <%= category.label %>
+                </option>
+              <% }) %>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Or Create Category</span>
+            <input type="text" name="newCategory" value="<%= publishValues.newCategory || '' %>" placeholder="Example: Osho" />
+          </label>
+        </div>
+
+        <div class="source-toggle">
+          <label class="radio-chip">
+            <input type="radio" name="sourceMode" value="upload" <%= (publishValues.sourceMode || 'upload') === 'upload' ? 'checked' : '' %> data-source-switch />
+            <span>Upload video</span>
+          </label>
+          <label class="radio-chip">
+            <input type="radio" name="sourceMode" value="link" <%= publishValues.sourceMode === 'link' ? 'checked' : '' %> data-source-switch />
+            <span>Paste link</span>
+          </label>
+        </div>
+
+        <div class="field-grid">
+          <label class="field" data-source-group="upload">
+            <span>Upload video</span>
+            <input type="file" name="videoFile" accept="video/mp4,video/webm,video/ogg,video/quicktime,video/x-msvideo,video/x-matroska" />
+          </label>
+
+          <label class="field" data-source-group="link">
+            <span>Video or YouTube link</span>
+            <input type="url" name="videoLink" value="<%= publishValues.videoLink || '' %>" placeholder="https://..." />
+          </label>
+        </div>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>Upload Thumbnail Image</span>
+            <input type="file" name="posterFile" accept="image/jpeg,image/png,image/webp,image/avif" data-file-label="poster" />
+          </label>
+
+          <label class="field">
+            <span>Or Thumbnail Image URL</span>
+            <input type="url" name="posterUrl" value="<%= publishValues.posterUrl || '' %>" placeholder="Optional thumbnail image URL" />
+          </label>
+        </div>
+
+        <div class="poster-preview glass-panel" data-poster-preview>
+          <span class="muted">Thumbnail preview appears here after choosing an image.</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Publish Reel</button>
+      </form>
+    </article>
+
+    <aside class="glass-panel admin-list-panel">
+      <div class="section-header">
+        <div>
+          <p class="eyebrow">Library</p>
+          <h2 class="section-title">Current video listings</h2>
+        </div>
+      </div>
+
+      <div class="admin-video-list">
+        <% videos.forEach(function(video) { %>
+          <article class="admin-video-item">
+            <img src="<%= video.posterUrl %>" alt="<%= video.title %> poster" class="admin-video-poster" />
+            <div class="admin-video-copy">
+              <h3><%= video.title %></h3>
+              <p>Uploaded by <%= video.uploaderName %></p>
+            </div>
+            <div class="admin-video-actions">
+              <a href="/watch/<%= video.id %>" class="btn btn-ghost">Preview</a>
+              <form action="/admin/videos/<%= video.id %>/delete" method="post" class="inline-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <button type="submit" class="btn btn-danger" data-confirm-delete>Delete</button>
+              </form>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

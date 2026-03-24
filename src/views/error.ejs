@@ -1,0 +1,12 @@
+<%- include('partials/head', { pageTitle }) %>
+
+<main class="error-shell">
+  <section class="glass-panel error-panel">
+    <p class="eyebrow">Request failed</p>
+    <h1><%= statusCode %></h1>
+    <p><%= message %></p>
+    <a href="<%= typeof currentUser !== 'undefined' && currentUser ? '/app' : '/login' %>" class="btn btn-primary">Return</a>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

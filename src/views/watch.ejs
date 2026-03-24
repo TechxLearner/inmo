@@ -1,0 +1,78 @@
+<%- include('partials/head', { pageTitle }) %>
+<%- include('partials/header', { csrfToken }) %>
+
+<main class="page-shell">
+  <section class="container watch-stage">
+    <article class="watch-main">
+      <div class="player-shell glass-panel">
+        <% if (video.sourceType === 'youtube') { %>
+          <div class="responsive-player">
+            <iframe
+              src="<%= video.embedUrl %>"
+              title="<%= video.title %>"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+            ></iframe>
+          </div>
+        <% } else { %>
+          <div class="responsive-player">
+            <video controls playsinline poster="<%= video.posterUrl %>" class="native-player">
+              <source src="<%= video.videoUrl %>" />
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="glass-panel watch-copy">
+        <div class="watch-meta-bar">
+          <span class="category-chip category-chip-static"><%= video.categoryLabel %></span>
+          <!-- <span class="muted"><%= video.durationText %></span> -->
+          <span class="muted btn btn-ghost"><%= video.sourceType === 'cloudinary' ? 'Cloudinary' : video.sourceType === 'youtube' ? 'YouTube' : 'Direct Link' %></span>
+        </div>
+        <h1 class="watch-title"><%= video.title %></h1>
+        <div class="watch-channel">
+          <a href="/admin/profile" class="watch-channel">
+            <div class="channel-badge channel-badge-small"><%= (video.uploaderName || 'A').charAt(0).toUpperCase() %></div>
+            <div>
+              <strong><%= video.uploaderName %></strong>
+              <!-- <span>Uploaded by <%= video.uploaderName %></span> -->
+            </div>
+          </a>
+        </div>
+        <p class="watch-description"><%= video.description %></p>
+
+        <div class="watch-actions">
+          <a href="/app?category=<%= video.categorySlug %>" class="btn btn-ghost">More in <%= video.categoryLabel %></a>
+          <% if (currentUser.role === 'admin') { %>
+            <a href="/admin/profile" class="btn btn-ghost">Admin Profile</a>
+          <% } %>
+        </div>
+      </div>
+    </article>
+
+    <aside class="watch-sidebar">
+      <div class="glass-panel sidebar-panel">
+        <p class="eyebrow">Up next</p>
+        <h2 class="sidebar-title">Related reels</h2>
+
+        <div class="related-list">
+          <% relatedVideos.forEach(function(item) { %>
+            <a href="/watch/<%= item.id %>" class="related-card">
+              <img src="<%= item.posterUrl %>" alt="<%= item.title %> poster" />
+              <div>
+                <h3><%= item.title %></h3>
+                <p><%= item.categoryLabel %></p>
+                <p>Uploaded by <%= item.uploaderName %></p>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

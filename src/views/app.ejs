@@ -1,0 +1,120 @@
+<%- include('partials/head', { pageTitle }) %>
+<%- include('partials/header', { csrfToken }) %>
+
+<main class="page-shell">
+  <% const featuredVideo = videos[0] || null; %>
+  <% const libraryVideos = featuredVideo ? videos.slice(1) : videos; %>
+
+  <section class="container masthead glass-panel">
+    <div class="masthead-copy">
+      <p class="eyebrow">Instagram Reels Stream</p>
+      <h1 class="section-title">Watch Finest Instagram Reels</h1>
+      <p class="hero-text">
+        
+      </p>
+    </div>
+
+    <form method="get" action="/app" class="search-form">
+      <input type="hidden" name="category" value="<%= activeCategory %>" />
+      <input
+        type="search"
+        name="q"
+        value="<%= search %>"
+        placeholder="Search by title, speaker, or category"
+      />
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+  </section>
+
+  <section class="container">
+    <div class="category-strip">
+      <% categories.forEach(function(category) { %>
+        <a
+          href="/app?category=<%= category.slug %>&q=<%= encodeURIComponent(search || '') %>"
+          class="category-chip <%= activeCategory === category.slug ? 'is-active' : '' %>"
+        >
+          <span><%= category.label %></span>
+          <span class="category-count"><%= category.count %></span>
+        </a>
+      <% }) %>
+    </div>
+  </section>
+
+  <% if (featuredVideo) { %>
+    <section class="container spotlight-grid">
+      <a href="/watch/<%= featuredVideo.id %>" class="spotlight-poster glass-panel">
+        <div class="poster-frame poster-frame-wide">
+          <img src="<%= featuredVideo.posterUrl %>" alt="<%= featuredVideo.title %> poster" class="poster-image" />
+          <span class="duration-pill"><%= featuredVideo.durationText %></span>
+          <span class="play-pill">Featured</span>
+        </div>
+      </a>
+
+      <article class="glass-panel spotlight-copy">
+        <span class="category-chip category-chip-static"><%= featuredVideo.categoryLabel %></span>
+        <h2><%= featuredVideo.title %></h2>
+        <p><%= featuredVideo.description %></p>
+        <div class="spotlight-meta">
+          <div class="channel-badge"><%= (featuredVideo.uploaderName || 'A').charAt(0).toUpperCase() %></div>
+          <div>
+            <strong><%= featuredVideo.speaker || 'INMO' %></strong>
+          </div>
+        </div>
+        <div class="spotlight-actions">
+          <a href="/watch/<%= featuredVideo.id %>" class="btn btn-primary">Watch Reel</a>
+          <% if (currentUser.role === 'admin') { %>
+            <a href="/admin" class="btn btn-ghost">Open Admin</a>
+          <% } %>
+        </div>
+      </article>
+    </section>
+  <% } %>
+
+  <section class="container section-shell">
+    <div class="section-header section-header-tight">
+      <div>
+        <p class="eyebrow">Latest uploads</p>
+        <h2 class="section-title">All Reels At One Place</h2>
+      </div>
+    </div>
+
+    <div class="youtube-grid">
+      <% if (!libraryVideos.length && !featuredVideo) { %>
+        <div class="empty-state glass-panel">
+          <h2>No videos match this filter</h2>
+          <p>Try another category or clear the search term.</p>
+        </div>
+      <% } %>
+
+      <% if (!libraryVideos.length && featuredVideo) { %>
+        <div class="empty-state glass-panel">
+          <h2>The featured reel is the only match</h2>
+          <p>Try another category or clear the search term to expand the feed.</p>
+        </div>
+      <% } %>
+
+      <% libraryVideos.forEach(function(video) { %>
+        <article class="youtube-card">
+          <a href="/watch/<%= video.id %>" class="youtube-card-link">
+            <div class="youtube-thumb">
+              <img src="<%= video.posterUrl %>" alt="<%= video.title %> poster" class="poster-image" />
+              <span class="duration-pill"><%= video.durationText %></span>
+            </div>
+
+            <div class="youtube-meta">
+              <div class="channel-badge"><%= (video.uploaderName || 'A').charAt(0).toUpperCase() %></div>
+              <div class="youtube-copy">
+                <h3><%= video.title %></h3>
+                <div class="youtube-subline">
+                  <span><%= video.uploaderName %></span>
+                </div>
+              </div>
+            </div>
+          </a>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>
